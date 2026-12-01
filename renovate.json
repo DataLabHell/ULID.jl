@@ -1,0 +1,54 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "packageRules": [
+    {
+      "description": [
+        "Wait 3 days before proposing a third-party release."
+      ],
+      "matchPackageNames": [
+        "*"
+      ],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": [
+        "Docker lookups often return no release timestamp. Without this, minimumReleaseAge holds those updates as pending forever."
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": [
+        "One PR for every non-major update, automerged once CI is green. A major one stays on its own."
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "non-major dependencies",
+      "automerge": true
+    },
+    {
+      "description": [
+        "Our own ci-actions tag each action as <action>-vX.Y.Z (e.g. mise-setup-v0.8.0). Compare only tags of the same action. Our own releases need no release-age wait."
+      ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepNames": [
+        "DataLabHell/ci-actions"
+      ],
+      "versioning": "regex:^(?<compatibility>.+)-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "minimumReleaseAge": "0 seconds"
+    }
+  ]
+}
